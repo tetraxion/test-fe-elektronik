@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApi } from "@/hooks/use-api";
+import { useLive } from "@/hooks/use-live";
 import { formatNumber } from "@/lib/format";
 import { DeleteProductDialog } from "./components/delete-product-dialog";
 import { ProductFormDialog } from "./components/product-form-dialog";
@@ -27,9 +28,11 @@ const PAGE_SIZE = 100;
 type FormTarget = "new" | Product | null;
 
 export function Produk() {
-    const { state, reload } = useApi<ProductList>(
+    const { state, reload, refresh } = useApi<ProductList>(
         `/api/v1/products?limit=${PAGE_SIZE}`,
     );
+    // The table follows changes made in any other tab or by another admin.
+    useLive("products.changed", refresh);
     const [formTarget, setFormTarget] = React.useState<FormTarget>(null);
     const [deleteTarget, setDeleteTarget] = React.useState<Product | null>(
         null,
