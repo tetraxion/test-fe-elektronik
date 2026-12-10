@@ -17,6 +17,7 @@ import { formatNumber } from "@/lib/format";
 import { DeleteProductDialog } from "./components/delete-product-dialog";
 import { ProductFormDialog } from "./components/product-form-dialog";
 import { ProductTable } from "./components/product-table";
+import { ReportMenu } from "./components/report-menu";
 import type { Product, ProductList } from "./types";
 
 // The API returns at most 100 rows per request; the note under the table says so when there are more.
@@ -49,17 +50,20 @@ export function Produk() {
                             : `${formatNumber(total)} produk terdaftar.`}
                     </p>
                 </div>
-                <Button
-                    className="min-h-11 md:min-h-0"
-                    onClick={() => setFormTarget("new")}
-                >
-                    <HugeiconsIcon
-                        icon={Add01Icon}
-                        strokeWidth={2}
-                        aria-hidden="true"
-                    />
-                    Tambah produk
-                </Button>
+                <div className="flex flex-wrap items-center gap-2">
+                    <ReportMenu />
+                    <Button
+                        className="min-h-11 md:min-h-0"
+                        onClick={() => setFormTarget("new")}
+                    >
+                        <HugeiconsIcon
+                            icon={Add01Icon}
+                            strokeWidth={2}
+                            aria-hidden="true"
+                        />
+                        Tambah produk
+                    </Button>
+                </div>
             </div>
 
             {state.status === "loading" && <TableSkeleton />}
