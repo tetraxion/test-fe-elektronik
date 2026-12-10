@@ -27,7 +27,10 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
         response = await fetch(`${API_URL}${path}`, {
             ...init,
             headers: {
-                ...(init?.body ? { "Content-Type": "application/json" } : {}),
+                // A FormData body (file upload) must keep the browser's own multipart header.
+                ...(init?.body && !(init.body instanceof FormData)
+                    ? { "Content-Type": "application/json" }
+                    : {}),
                 ...init?.headers,
             },
         });

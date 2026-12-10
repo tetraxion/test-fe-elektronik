@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { ImageUploadIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -17,8 +19,11 @@ import { api } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
 import {
     fromApiError,
+    IMAGE_TYPES,
     isHttpUrl,
+    uploadErrorMessage,
     validate,
+    validateImage,
     type Field,
     type FieldErrors,
     type FormValues,
@@ -51,6 +56,8 @@ export function ProductFormDialog({
     const [errors, setErrors] = React.useState<FieldErrors>({});
     const [formError, setFormError] = React.useState<string>();
     const [saving, setSaving] = React.useState(false);
+    const [uploading, setUploading] = React.useState(false);
+    const fileInput = React.useRef<HTMLInputElement>(null);
     const formId = React.useId();
 
     function set(field: Field, value: string) {
@@ -59,9 +66,42 @@ export function ProductFormDialog({
         setErrors((current) => ({ ...current, [field]: undefined }));
     }
 
+    // Sends the chosen file to the server, then puts the returned link in the image field.
+    async function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
+        const file = event.target.files?.[0];
+        // Cleared so choosing the same file again still fires this handler.
+        event.target.value = "";
+        if (!file) return;
+
+        const problem = validateImage(file);
+        if (problem) {
+            setErrors((current) => ({ ...current, thumbnail_url: problem }));
+            return;
+        }
+
+        const body = new FormData();
+        body.append("file", file);
+        setUploading(true);
+        setErrors((current) => ({ ...current, thumbnail_url: undefined }));
+        try {
+            const uploaded = await api<{ url: string }>("/api/v1/uploads", {
+                method: "POST",
+                body,
+            });
+            set("thumbnail_url", uploaded.url);
+        } catch (error) {
+            setErrors((current) => ({
+                ...current,
+                thumbnail_url: uploadErrorMessage(error),
+            }));
+        } finally {
+            setUploading(false);
+        }
+    }
+
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (saving) return;
+        if (saving || uploading) return;
 
         const found = validate(values);
         setErrors(found);
@@ -189,29 +229,63 @@ export function ProductFormDialog({
 
                     <FormField
                         id={`${formId}-thumbnail_url`}
-                        label="Link gambar"
+                        label="Gambar produk"
                         error={errors.thumbnail_url}
-                        hint="Opsional. Kosongkan kalau belum ada gambar."
+                        hint={
+                            uploading
+                                ? "Mengunggah gambar…"
+                                : "Opsional. Unggah JPG, PNG, atau WebP sampai 2 MB, atau tempel link gambar."
+                        }
                     >
                         {(aria) => (
-                            <div className="flex items-center gap-3">
-                                <ProductThumbnail
-                                    src={
-                                        isHttpUrl(preview) ? preview : undefined
-                                    }
-                                    name={values.name.trim() || "produk"}
+                            <div className="flex flex-col gap-2">
+                                <div className="flex items-center gap-3">
+                                    <ProductThumbnail
+                                        src={
+                                            isHttpUrl(preview) ? preview : undefined
+                                        }
+                                        name={values.name.trim() || "produk"}
+                                    />
+                                    <Input
+                                        {...aria}
+                                        type="url"
+                                        value={values.thumbnail_url}
+                                        onChange={(e) =>
+                                            set("thumbnail_url", e.target.value)
+                                        }
+                                        placeholder="https://"
+                                        autoComplete="off"
+                                        maxLength={500}
+                                        disabled={uploading}
+                                    />
+                                </div>
+                                <input
+                                    ref={fileInput}
+                                    type="file"
+                                    accept={IMAGE_TYPES.join(",")}
+                                    onChange={handleFile}
+                                    className="sr-only"
+                                    tabIndex={-1}
+                                    aria-hidden="true"
                                 />
-                                <Input
-                                    {...aria}
-                                    type="url"
-                                    value={values.thumbnail_url}
-                                    onChange={(e) =>
-                                        set("thumbnail_url", e.target.value)
-                                    }
-                                    placeholder="https://"
-                                    autoComplete="off"
-                                    maxLength={500}
-                                />
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="min-h-11 self-start md:min-h-0"
+                                    disabled={uploading || saving}
+                                    onClick={() => fileInput.current?.click()}
+                                >
+                                    <HugeiconsIcon
+                                        icon={ImageUploadIcon}
+                                        strokeWidth={2}
+                                        aria-hidden="true"
+                                    />
+                                    {uploading
+                                        ? "Mengunggah…"
+                                        : preview
+                                          ? "Ganti dengan gambar lain"
+                                          : "Unggah gambar"}
+                                </Button>
                             </div>
                         )}
                     </FormField>
@@ -237,7 +311,7 @@ export function ProductFormDialog({
                         type="submit"
                         form={formId}
                         className="min-h-11 md:min-h-0"
-                        disabled={saving}
+                        disabled={saving || uploading}
                     >
                         {saving
                             ? "Menyimpan…"

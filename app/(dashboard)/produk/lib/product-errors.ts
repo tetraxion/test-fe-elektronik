@@ -80,3 +80,29 @@ export function fromApiError(error: unknown): {
         form: "Server tidak bisa menyimpan data sekarang. Coba lagi sebentar lagi.",
     };
 }
+
+// Same limits as the upload endpoint.
+export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+
+export const UPLOAD_MESSAGES = {
+    type: "Gambar harus berformat JPG, PNG, atau WebP.",
+    size: "Ukuran gambar paling besar 2 MB.",
+    other: "Gambar gagal diunggah. Coba lagi sebentar lagi.",
+};
+
+// Checked before sending, so a wrong file is refused without waiting for the server.
+export function validateImage(file: File): string | undefined {
+    if (!IMAGE_TYPES.includes(file.type)) return UPLOAD_MESSAGES.type;
+    if (file.size > IMAGE_MAX_BYTES) return UPLOAD_MESSAGES.size;
+    return undefined;
+}
+
+export function uploadErrorMessage(error: unknown): string {
+    if (error instanceof ApiError) {
+        if (error.code === "UPLOAD_INVALID_TYPE") return UPLOAD_MESSAGES.type;
+        if (error.code === "UPLOAD_TOO_LARGE") return UPLOAD_MESSAGES.size;
+        if (error.code === "NETWORK_ERROR") return error.message;
+    }
+    return UPLOAD_MESSAGES.other;
+}
