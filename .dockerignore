@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.vscode
+.env*
+Dockerfile
+compose.yaml
+*.tsbuildinfo
+next-env.d.ts

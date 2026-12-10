@@ -1,0 +1,24 @@
+# Elektronik FRONTEND (Next.js): make up (see `make help` for the rest)
+# The API runs from the backend folder (make up there); the browser calls it at NEXT_PUBLIC_API_URL.
+
+# Named after the project, so the container does not depend on the folder name.
+name: fe-elektronik
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        # Address of the API as seen from the browser, baked in at build time.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+    ports:
+      # UI: http://localhost:3000/ (the origin the API allows by default)
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    healthcheck:
+      # Used by docker compose up --wait: the container counts as ready once the dashboard responds.
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/dashboard"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
