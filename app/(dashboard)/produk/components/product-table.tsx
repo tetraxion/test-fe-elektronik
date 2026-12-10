@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
@@ -24,6 +27,8 @@ export function ProductTable({
     onEdit: (product: Product) => void;
     onDelete: (product: Product) => void;
 }) {
+    const router = useRouter();
+
     return (
         <Table>
             <TableHeader>
@@ -38,7 +43,13 @@ export function ProductTable({
             </TableHeader>
             <TableBody>
                 {products.map((product, index) => (
-                    <TableRow key={product.id}>
+                    // The whole row opens the detail page. The name stays a real link, so the
+                    // keyboard and screen readers reach the same page without the row click.
+                    <TableRow
+                        key={product.id}
+                        className="cursor-pointer"
+                        onClick={() => router.push(`/produk/${product.id}`)}
+                    >
                         <TableCell className="text-muted-foreground tabular-nums">
                             {index + 1}
                         </TableCell>
@@ -51,7 +62,8 @@ export function ProductTable({
                         <TableCell className="min-w-40 font-medium whitespace-normal">
                             <Link
                                 href={`/produk/${product.id}`}
-                                className="focus-visible:ring-ring/50 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]"
+                                className="focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-[3px]"
+                                onClick={(e) => e.stopPropagation()}
                             >
                                 {product.name}
                             </Link>
@@ -61,7 +73,11 @@ export function ProductTable({
                             {formatRupiah(product.price)}
                         </TableCell>
                         <TableCell>
-                            <div className="flex justify-end gap-1">
+                            {/* Edit and Hapus act on the row; they must not also open it. */}
+                            <div
+                                className="flex justify-end gap-1"
+                                onClick={(e) => e.stopPropagation()}
+                            >
                                 <Button
                                     variant="ghost"
                                     size="sm"
