@@ -8,13 +8,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApi } from "@/hooks/use-api";
+import { useLive } from "@/hooks/use-live";
 import { CategoryShare } from "./components/category-share";
 import { PriceChart } from "./components/price-chart";
 import { StatTiles } from "./components/stat-tiles";
 import type { Overview } from "./types";
 
 export function Dashboard() {
-    const { state, reload } = useApi<Overview>("/api/v1/dashboard");
+    const { state, reload, refresh } = useApi<Overview>("/api/v1/dashboard");
+    // The figures follow product changes made in any other tab or by another admin.
+    useLive("products.changed", refresh);
 
     return (
         <>
