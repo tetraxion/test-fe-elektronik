@@ -9,7 +9,7 @@ export type ApiState<T> =
     | { status: "error"; error: Error }
     | { status: "success"; data: T };
 
-// Loads `path` once and again on reload(). A request still in flight when the path changes or the
+// Loads `path` once and again on reload() or refresh(). A request still in flight when the path changes or the
 // component unmounts is aborted, so a late answer never overwrites a newer one.
 export function useApi<T>(path: string) {
     const [state, setState] = React.useState<ApiState<T>>({
@@ -33,5 +33,9 @@ export function useApi<T>(path: string) {
         setAttempt((n) => n + 1);
     }, []);
 
-    return { state, reload };
+    // Like reload(), but what is on screen stays until the new answer arrives. For background
+    // updates (live events, polling), where a loading skeleton would make the page flicker.
+    const refresh = React.useCallback(() => setAttempt((n) => n + 1), []);
+
+    return { state, reload, refresh };
 }
