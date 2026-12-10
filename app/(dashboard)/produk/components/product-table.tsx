@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
@@ -48,7 +49,12 @@ export function ProductTable({
                             />
                         </TableCell>
                         <TableCell className="min-w-40 font-medium whitespace-normal">
-                            {product.name}
+                            <Link
+                                href={`/produk/${product.id}`}
+                                className="focus-visible:ring-ring/50 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]"
+                            >
+                                {product.name}
+                            </Link>
                         </TableCell>
                         <TableCell>{product.category}</TableCell>
                         <TableCell className="text-end tabular-nums">

@@ -24,3 +24,14 @@ export function formatCompact(value: number) {
 export function formatNumber(value: number) {
     return whole.format(value);
 }
+
+const dateTime = new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "long",
+    timeStyle: "short",
+});
+
+// "10 Desember 2026 pukul 14.05" from an ISO timestamp, in the visitor's time zone.
+export function formatDateTime(value: string) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "-" : dateTime.format(date);
+}
