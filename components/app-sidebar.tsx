@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import {
+    Activity01Icon,
     DashboardSquare01Icon,
     PackageIcon,
 } from "@hugeicons/core-free-icons";
@@ -16,7 +17,7 @@ import {
     SidebarRail,
 } from "@/components/ui/sidebar";
 
-// The two menus the assignment asks for.
+// Dashboard and Produk are the two menus the assignment asks for; Pemantauan shows server health.
 const NAVIGATION: NavGroup[] = [
     {
         items: [
@@ -37,6 +38,17 @@ const NAVIGATION: NavGroup[] = [
                 icon: (
                     <HugeiconsIcon
                         icon={PackageIcon}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                    />
+                ),
+            },
+            {
+                title: "Pemantauan",
+                url: "/pemantauan",
+                icon: (
+                    <HugeiconsIcon
+                        icon={Activity01Icon}
                         strokeWidth={2}
                         aria-hidden="true"
                     />
