@@ -56,8 +56,19 @@ lib/                 pemanggil API, penyimpan sesi, format rupiah
 ```
 make lint
 make typecheck
+make test
 make build
 ```
 
-Frontend belum punya unit test. Unit test ada di backend (`make test` di folder `backend`), dan
-skenario uji lewat browser ada di `backend/DOKUMEN-PROYEK.md` bagian 10.
+`make test` menjalankan 87 kasus uji dengan Vitest, tanpa browser dan tanpa API yang menyala.
+Yang diuji adalah logika, bukan tampilan:
+
+| File | Yang diuji |
+| --- | --- |
+| `lib/format.test.ts` | Format rupiah, angka ringkas, tanggal, ukuran file, lama waktu |
+| `lib/api.test.ts` | Amplop `{data}` dan `{error}`, `NETWORK_ERROR`, permintaan yang dibatalkan, header unggahan |
+| `lib/session.test.ts` | Simpan dan buang token, kabar ke tab lain, penyimpanan yang diblokir |
+| `app/(dashboard)/produk/lib/product-errors.test.ts` | Validasi form produk, link gambar, pesan dari kode error API, pemeriksaan file gambar |
+
+Komponen dan halaman belum punya unit test; tampilannya diperiksa lewat skenario uji di
+`backend/DOKUMEN-PROYEK.md` bagian 10.

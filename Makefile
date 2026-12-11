@@ -4,7 +4,7 @@ export
 WEB_PORT ?= 3000
 DEV_PORT ?= 3000
 
-.PHONY: help install dev serve build start lint typecheck up down restart logs ps docker-build
+.PHONY: help install dev serve build start lint typecheck test up down restart logs ps docker-build
 
 help: ## Show the list of commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(firstword $(MAKEFILE_LIST)) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -28,6 +28,9 @@ lint: ## Lint the code with ESLint
 
 typecheck: ## Check TypeScript types without emitting files
 	pnpm exec tsc --noEmit
+
+test: ## Run the unit tests (Vitest)
+	pnpm test
 
 up: ## Production build + Next.js server in a container (http://localhost:<WEB_PORT, default 3000>/)
 	docker compose up -d --build --wait
